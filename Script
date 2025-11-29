@@ -1,0 +1,1951 @@
+-- RIVAL_2DEV HUB
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local TeleportService = game:GetService("TeleportService")
+local HttpService = game:GetService("HttpService")
+local Workspace = game:GetService("Workspace")
+
+local player = Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hum = char:WaitForChild("Humanoid")
+local root = char:WaitForChild("HumanoidRootPart")
+
+local GAME_DEFAULT_SPEED = hum.WalkSpeed
+local GAME_DEFAULT_JUMP = hum.JumpPower
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "Rival_2Dev Hub",
+    LoadingTitle = "Rival_2Dev Ultimate",
+    LoadingSubtitle = "Fixed & Enhanced",
+    Theme = {
+        TextColor = Color3.fromRGB(255, 255, 255),
+        Background = Color3.fromRGB(12, 12, 16),           -- Deep black
+        Topbar = Color3.fromRGB(20, 20, 30),              -- Dark navy top
+        Shadow = Color3.fromRGB(0, 0, 0),
+
+        NotificationBackground = Color3.fromRGB(15, 15, 25),
+        NotificationActionsBackground = Color3.fromRGB(0, 170, 255),
+
+        TabBackground = Color3.fromRGB(18, 18, 28),
+        TabStroke = Color3.fromRGB(40, 40, 60),
+        TabBackgroundSelected = Color3.fromRGB(0, 120, 255),
+        TabTextColor = Color3.fromRGB(180, 180, 255),
+        SelectedTabTextColor = Color3.fromRGB(255, 255, 255),
+
+        ElementBackground = Color3.fromRGB(22, 22, 35),
+        ElementBackgroundHover = Color3.fromRGB(30, 30, 50),
+        SecondaryElementBackground = Color3.fromRGB(15, 15, 25),
+        ElementStroke = Color3.fromRGB(60, 60, 90),
+        SecondaryElementStroke = Color3.fromRGB(40, 40, 70),
+
+        -- GORGEOUS BLUE ACCENT (like a premium executor)
+        SliderBackground = Color3.fromRGB(0, 140, 255),
+        SliderProgress = Color3.fromRGB(180, 180, 255),
+        SliderStroke = Color3.fromRGB(180, 180, 255),
+
+        ToggleBackground = Color3.fromRGB(25, 25, 40),
+        ToggleEnabled = Color3.fromRGB(0, 180, 255),
+        ToggleDisabled = Color3.fromRGB(70, 70, 90),
+        ToggleEnabledStroke = Color3.fromRGB(0, 220, 255),
+        ToggleDisabledStroke = Color3.fromRGB(90, 90, 120),
+        ToggleEnabledOuterStroke = Color3.fromRGB(0, 140, 255),
+        ToggleDisabledOuterStroke = Color3.fromRGB(60, 60, 80),
+
+        DropdownSelected = Color3.fromRGB(0, 130, 255),
+        DropdownUnselected = Color3.fromRGB(30, 30, 50),
+
+        InputBackground = Color3.fromRGB(20, 20, 35),
+        InputStroke = Color3.fromRGB(0, 140, 255),
+        PlaceholderColor = Color3.fromRGB(120, 120, 180)
+    },
+    ToggleUIKeybind = "K",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = "Rival2Dev",
+        FileName = "Config_" .. game.PlaceId
+    },
+    KeySystem = false
+})
+
+local HomeTab = Window:CreateTab("Home", "home")
+local MovementTab = Window:CreateTab("Movement", "zap")
+local ToolsTab = Window:CreateTab("Tools", "wrench")
+local GamesTab = Window:CreateTab("Games", "gamepad")
+
+-- Variables
+local noclipEnabled = false
+local infJumpEnabled = false
+local spiderWallEnabled = false
+local fastWallEnabled = false
+local movingFloorEnabled = false
+local instantInteract = false
+local flyHoldEnabled = false
+
+local noclipConn
+local movingFloorPart
+
+----------------------------------------
+-- CHARACTER RESPAWN HANDLER
+----------------------------------------
+player.CharacterAdded:Connect(function(c)
+    char = c
+    hum = c:WaitForChild("Humanoid")
+    root = c:WaitForChild("HumanoidRootPart")
+
+    GAME_DEFAULT_SPEED = hum.WalkSpeed
+    GAME_DEFAULT_JUMP = hum.JumpPower
+
+    task.wait(0.5)
+
+    if Rayfield.Flags.SpeedSlider then
+        hum.WalkSpeed = Rayfield.Flags.SpeedSlider.CurrentValue
+    end
+    if Rayfield.Flags.JumpPower then
+        hum.JumpPower = Rayfield.Flags.JumpPower.CurrentValue
+    end
+end)
+
+------------------------------------------------------
+-- HOME TAB - PC & MOBILE SAVE INSTANCE 100% WORKING
+------------------------------------------------------
+
+HomeTab:CreateSection("Executor Tools")
+
+HomeTab:CreateButton({
+    Name = "Infinite Yield",
+    Callback = function()
+        loadstring(game:HttpGet('https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source'))()
+        Rayfield:Notify({Title="IY", Content="Loaded!", Duration=4})
+    end
+})
+
+HomeTab:CreateButton({
+    Name = "DEX Explorer",
+    Callback = function()
+        loadstring(game:HttpGet("https://obj.wearedevs.net/2/scripts/Dex%20Explorer.lua"))()
+        Rayfield:Notify({Title="DEX", Content="Loaded!", Duration=4})
+    end
+})
+
+HomeTab:CreateButton({
+    Name = "ESP",
+    Callback = function()
+        loadstring(game:HttpGet("https://obj.wearedevs.net/2/scripts/WRD%20ESP.lua"))()
+        Rayfield:Notify({Title="ESP", Content="Activated!", Duration=4})
+    end
+})
+
+HomeTab:CreateButton({
+    Name = "Fly Gui (Mobile)",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/XNEOFF/FlyGuiV3/main/FlyGuiV3.txt"))()
+        Rayfield:Notify({Title="Fly", Content="Mobile Fly Loaded!", Duration=4})
+    end
+})
+
+HomeTab:CreateSection("Server Tools")
+
+HomeTab:CreateButton({
+    Name = "Rejoin Server",
+    Callback = function()
+        Rayfield:Notify({Title = "Rejoin", Content = "Rejoining instantly...", Duration = 4})
+        TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId, player)
+    end
+})
+
+-- SERVER HOP (WORKS EVERYWHERE)
+HomeTab:CreateButton({
+    Name = "Server Hop",
+    Callback = function()
+        Rayfield:Notify({Title="Server Hop", Content="Searching for server...", Duration=10})
+        task.spawn(function()
+            local servers = game:HttpGet("https://games.roblox.com/v1/games/"..game.PlaceId.."/servers/Public?sortOrder=Asc&limit=100")
+            local data = HttpService:JSONDecode(servers).data
+            local list = {}
+            for _,v in pairs(data) do
+                if v.playing < v.maxPlayers and v.id ~= game.JobId then
+                    table.insert(list, v)
+                end
+            end
+            if #list == 0 then
+                Rayfield:Notify({Title="Server Hop", Content="No servers found!", Duration=5})
+                return
+            end
+            TeleportService:TeleportToPlaceInstance(game.PlaceId, list[math.random(#list)].id, player)
+        end)
+    end
+})
+
+-- PC SAVE INSTANCE (WORKS ON ALL PC EXPLOITS - Synapse, Krnl, Script-Ware, etc.)
+HomeTab:CreateButton({
+    Name = "Game Stealer (PC Save Instance)",
+    Callback = function()
+        Rayfield:Notify({Title="Save Instance", Content="Saving game to your executor folder...", Duration=12, Image="download"})
+
+        task.spawn(function()
+            -- The ONLY working method in 2025
+            local saveinstance = loadstring(game:HttpGet("https://raw.githubusercontent.com/luau/SynSaveInstance/main/saveinstance.luau", true))()
+            
+            -- Optional settings (you can customize)
+            local options = {
+                Decompile = true,
+                DecompileTimeout = 15,
+                SaveBytecode = true
+            }
+            
+            if typeof(saveinstance) == "function" then
+                saveinstance(options)
+                Rayfield:Notify({Title="Success", Content="Game saved successfully!", Duration=8, Image="check"})
+            else
+                Rayfield:Notify({Title="Error", Content="Save failed - try again", Duration=6, Image="x"})
+            end
+        end)
+    end
+})
+
+-- MOBILE SAVE INSTANCE (WORKS ON FLUXUS, DELTA, CODEX, ARCEUS X, etc.)
+HomeTab:CreateButton({
+    Name = "Mobile Save Instance Only",
+    Callback = function()
+        Rayfield:Notify({Title="Mobile Save", Content="Injecting decompiler + saveinstance...", Duration=10, Image="smartphone"})
+
+        task.spawn(function()
+            -- Wait for request function
+            repeat task.wait() until (request or http_request or syn and syn.request or fluxus and fluxus.request)
+
+            -- Inject decompiler (Medal style)
+            getgenv().decompile = function(script_instance)
+                local req = request or http_request or syn and syn.request or http and http.request or fluxus and fluxus.request
+                local url = "https://pastefy.app/7YWsqemN/raw/luau/decompile"
+                local success, result = pcall(function()
+                    return req({
+                        Url = url,
+                        Method = "POST",
+                        Headers = {["Content-Type"] = "application/octet-stream"},
+                        Body = crypt.base64encode(getscriptbytecode(script_instance))
+                    })
+                end)
+                if success and result.StatusCode == 200 then
+                    return result.Body
+                else
+                    game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Medal", Text = "Decompile Failed", Duration = 3})
+                    return "error"
+                end
+            end
+
+            -- Load actual saveinstance for mobile
+            task.wait(1)
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/luau/SynSaveInstance/main/saveinstance.luau"))()
+
+            game:GetService("StarterGui"):SetCore("SendNotification", {Title = "Medal", Text = "Mobile Save Ready!", Duration = 6})
+            Rayfield:Notify({Title="Mobile Save", Content="Saveinstance + Decompiler injected!", Duration=8, Image="check"})
+        end)
+    end
+})
+
+-- Product Faker
+HomeTab:CreateButton({
+    Name = "Product Faker",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/rival2dev/Product-Faker-By-Irfannnnn/refs/heads/main/Script"))()
+        Rayfield:Notify({Title="Product Faker", Content="Loaded!", Duration=4})
+    end
+})
+
+-----------------------------------------------------
+-- TOOLS TAB – PERFECT INVISIBLE + KEYBIND M + FULLY FUNCTIONAL
+-----------------------------------------------------
+
+-- Instant Interact
+local instantInteract = false
+local function applyToPrompt(p)
+    if instantInteract then
+        if not p:GetAttribute("OrigHold") then p:SetAttribute("OrigHold", p.HoldDuration) end
+        p.HoldDuration = 0
+    else
+        local o = p:GetAttribute("OrigHold")
+        if o ~= nil then p.HoldDuration = o end
+    end
+end
+for _, v in workspace:GetDescendants() do if v:IsA("ProximityPrompt") then applyToPrompt(v) end end
+workspace.DescendantAdded:Connect(function(v)
+    task.wait()
+    if v:IsA("ProximityPrompt") then applyToPrompt(v) end
+end)
+
+ToolsTab:CreateSection("Player Tools")
+
+ToolsTab:CreateToggle({
+    Name = "Instant Interact",
+    Flag = "InstantInteract",
+    CurrentValue = false,
+    Callback = function(v)
+        instantInteract = v
+        Rayfield:Notify({Title="Instant Interact", Content=v and "ON" or "OFF", Duration=3})
+    end
+})
+
+-----------------------------------------------------
+--TOUCH FLING
+-----------------------------------------------------
+ToolsTab:CreateSection("Touch Fling")
+
+local TouchFlingEnabled = false
+local FlingConnection = nil
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Anti-detection (original skiddo method)
+if not game:GetService("ReplicatedStorage"):FindFirstChild("juisdfj0i32i0eidsuf0iok") then
+    local detection = Instance.new("Decal")
+    detection.Name = "juisdfj0i32i0eidsuf0iok"
+    detection.Parent = game:GetService("ReplicatedStorage")
+end
+
+local function startFling()
+    if FlingConnection then return end
+
+    local hrp, char, vel, movel = nil, nil, nil, 0.1
+
+    FlingConnection = RunService.Heartbeat:Connect(function()
+        if not TouchFlingEnabled then return end
+
+        char = LocalPlayer.Character
+        if not char then return end
+        hrp = char:FindFirstChild("HumanoidRootPart")
+        if not hrp then return end
+
+        vel = hrp.Velocity
+
+        -- EXACT SAME SKIDDO FLING LOGIC (this is the one that actually works)
+        hrp.Velocity = vel * 10000 + Vector3.new(0, 10000, 0)
+        RunService.RenderStepped:Wait()
+        if char and char.Parent and hrp and hrp.Parent then
+            hrp.Velocity = vel
+        end
+        RunService.Stepped:Wait()
+        if char and char.Parent and hrp and hrp.Parent then
+            hrp.Velocity = vel + Vector3.new(0, movel, 0)
+            movel = movel * -1
+        end
+    end)
+end
+
+local function stopFling()
+    if FlingConnection then
+        FlingConnection:Disconnect()
+        FlingConnection = nil
+    end
+end
+
+-- RAYFIELD TOGGLE
+ToolsTab:CreateToggle({
+    Name = "Touch Fling",
+    CurrentValue = false,
+    Flag = "TouchFlingToggle",
+    Callback = function(state)
+        TouchFlingEnabled = state
+        if state then
+            startFling()
+            Rayfield:Notify({Title = "Touch Fling", Content = "ON", Duration = 5})
+        else
+            stopFling()
+            Rayfield:Notify({Title = "Touch Fling", Content = "OFF", Duration = 3})
+        end
+    end
+})
+
+-- F3 KEYBIND
+ToolsTab:CreateKeybind({
+    Name = "Toggle Touch Fling",
+    CurrentKeybind = "F3",
+    Callback = function()
+        Rayfield.Flags.TouchFlingToggle:Set(not Rayfield.Flags.TouchFlingToggle.CurrentValue)
+    end
+})
+
+-- Auto restart when you respawn
+LocalPlayer.CharacterAdded:Connect(function()
+    if TouchFlingEnabled then
+        stopFling()
+        task.wait(1)
+        startFling()
+    end
+end)
+
+-- PERFECT INVISIBLE (you can move, jump, use speed, touch people, prompts work, EVERYTHING)
+ToolsTab:CreateSection("Perfect Invisible")
+
+local invisOn = false
+
+ToolsTab:CreateToggle({
+    Name = "Invisible (Toggle with M)",
+    CurrentValue = false,
+    Flag = "PerfectInvisToggle",  -- this flag is used by the keybind
+    Callback = function(state)
+        local plr = game.Players.LocalPlayer
+        local char = plr.Character or plr.CharacterAdded:Wait()
+        local root = char:WaitForChild("HumanoidRootPart")
+
+        if state then
+            if invisOn then return end
+            invisOn = true
+
+            local oldCFrame = root.CFrame
+
+            -- Create invisible seat right under you
+            local seat = Instance.new("Seat")
+            seat.Name = "RealInvisSeat"
+            seat.Size = Vector3.new(4, 0.5, 4)
+            seat.Transparency = 1
+            seat.CanCollide = false
+            seat.Anchored = false
+            seat.CFrame = oldCFrame
+            seat.Parent = workspace
+
+            -- Weld your HumanoidRootPart to the seat
+            local weld = Instance.new("WeldConstraint")
+            weld.Part0 = seat
+            weld.Part1 = root
+            weld.Parent = seat
+
+            -- You see yourself at 0.7 transparency
+            for _, part in pairs(char:GetDescendants()) do
+                if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                    part.Transparency = 0.7
+                elseif part:IsA("Decal") or part:IsA("Texture") then
+                    part.Transparency = 0.7
+                end
+            end
+
+            Rayfield:Notify({Title="Invisible", Content="ON – Press M to toggle", Duration=5, Image="ghost"})
+
+        else
+            invisOn = false
+            local seat = workspace:FindFirstChild("RealInvisSeat")
+            if seat then seat:Destroy() end
+
+           
+
+            -- Restore visibility
+            for _, part in pairs(char:GetDescendants()) do
+                if part:IsA("BasePart") or part:IsA("Decal") or part:IsA("Texture") then
+                    part.Transparency = part.Name == "HumanoidRootPart" and 1 or 0
+                end
+            end
+
+            Rayfield:Notify({Title="Invisible", Content="OFF", Duration=3})
+        end
+    end
+})
+
+-- KEYBIND M → TOGGLES INVISIBLE
+ToolsTab:CreateKeybind({
+    Name = "Toggle Invisible",
+    CurrentKeybind = "M",
+    Flag = "InvisKeybind",
+    Callback = function()
+        Rayfield.Flags.PerfectInvisToggle:Set(not Rayfield.Flags.PerfectInvisToggle.CurrentValue)
+    end
+})
+
+-- Troll / FE Scripts
+ToolsTab:CreateSection("Troll / FE Scripts")
+
+ToolsTab:CreateButton({Name="Chat Bypasser",Callback=function()loadstring(game:HttpGet("https://gist.githubusercontent.com/mert134/358b6c0b43e67f75dd4c8f1fc17af692/raw/d79af94b05269769e44360e4c4bb4dff5cda2a15/gistfile1.txt"))()Rayfield:Notify({Title="Bypasser",Content="Loaded",Duration=4})end})
+ToolsTab:CreateButton({Name="Seraphic R6",Callback=function()loadstring(game:HttpGet("https://pastefy.app/59mJGQGe/raw"))()Rayfield:Notify({Title="Seraphic",Content="Ready",Duration=4})end})
+ToolsTab:CreateButton({Name="Jerk Off R6",Callback=function()loadstring(game:HttpGet("https://raw.githubusercontent.com/imalwaysad/universal-gui/refs/heads/main/jerk%20off%20r6"))()Rayfield:Notify({Title="Jerk Off",Content="Enjoy",Duration=4})end})
+ToolsTab:CreateButton({Name="Fake Lag",Callback=function()loadstring(game:HttpGet("https://pastebin.com/raw/GBmWn4Z",true))()Rayfield:Notify({Title="Fake Lag",Content="Lagging server",Duration=5})end})
+-----------------------------------------------------
+-- MOVEMENT TAB
+-----------------------------------------------------
+MovementTab:CreateSection("Speed Control")
+MovementTab:CreateSlider({
+    Name="WalkSpeed",
+    Range={16,1000},
+    Increment=1,
+    CurrentValue=GAME_DEFAULT_SPEED,
+    Flag="SpeedSlider",
+    Callback=function() end
+})
+MovementTab:CreateSlider({
+    Name="Jump Power",
+    Range={50,1000},
+    Increment=10,
+    CurrentValue=GAME_DEFAULT_JUMP,
+    Flag="JumpPower",
+    Callback=function() end
+})
+
+MovementTab:CreateButton({
+    Name = "Apply Speed & Jump",
+    Callback = function()
+        hum.WalkSpeed = Rayfield.Flags.SpeedSlider.CurrentValue
+        hum.JumpPower = Rayfield.Flags.JumpPower.CurrentValue
+        Rayfield:Notify({
+            Title="Applied",
+            Content="Speed: "..hum.WalkSpeed.." | Jump: "..hum.JumpPower,
+            Duration=4,
+            Image="zap"
+        })
+    end
+})
+
+MovementTab:CreateButton({
+    Name = "Reset Speed & Jump",
+    Callback = function()
+        hum.WalkSpeed = GAME_DEFAULT_SPEED
+        hum.JumpPower = GAME_DEFAULT_JUMP
+        Rayfield.Flags.SpeedSlider:Set(GAME_DEFAULT_SPEED)
+        Rayfield.Flags.JumpPower:Set(GAME_DEFAULT_JUMP)
+        Rayfield:Notify({Title="Reset", Content="Back to game defaults!", Duration=4, Image="refresh-cw"})
+    end
+})
+
+MovementTab:CreateKeybind({
+    Name = "Toggle Speed (Keybind)",
+    CurrentKeybind = "F",
+    Flag = "SpeedKeybind",
+    Callback = function()
+        if hum.WalkSpeed == GAME_DEFAULT_SPEED then
+            hum.WalkSpeed = Rayfield.Flags.SpeedSlider.CurrentValue
+            Rayfield:Notify({Title="Speed", Content="Turbo ON!", Duration=3, Image="zap"})
+        else
+            hum.WalkSpeed = GAME_DEFAULT_SPEED
+            Rayfield:Notify({Title="Speed", Content="Normal speed", Duration=3, Image="x"})
+        end
+    end
+})
+
+MovementTab:CreateDivider()
+
+---------------------------------------------
+-- FIXED NOCLIP
+---------------------------------------------
+MovementTab:CreateSection("Noclip")
+MovementTab:CreateToggle({
+    Name = "Noclip",
+    Flag = "Noclip",
+    Callback = function(v)
+        noclipEnabled = v
+
+        if noclipConn then
+            noclipConn:Disconnect()
+            noclipConn = nil
+        end
+
+        if v then
+            noclipConn = RunService.Stepped:Connect(function()
+                if char then
+                    for _, p in char:GetDescendants() do
+                        if p:IsA("BasePart") then
+                            p.CanCollide = false
+                        end
+                    end
+                end
+            end)
+            Rayfield:Notify({Title="Noclip", Content="ON", Duration=3, Image="ghost"})
+        else
+            if char then
+                for _, p in char:GetDescendants() do
+                    if p:IsA("BasePart") then
+                        p.CanCollide = true
+                    end
+                end
+            end
+            Rayfield:Notify({Title="Noclip", Content="OFF", Duration=3, Image="lock"})
+        end
+    end
+})
+
+MovementTab:CreateKeybind({
+    Name="Noclip Toggle",
+    CurrentKeybind="U",
+    Flag="NoclipKeybind",
+    Callback=function()
+        Rayfield.Flags.Noclip:Set(not Rayfield.Flags.Noclip.CurrentValue)
+    end
+})
+
+---------------------------------------------
+-- Infinite Jump
+---------------------------------------------
+MovementTab:CreateSection("Infinite Jump")
+MovementTab:CreateKeybind({
+    Name = "Infinite Jump Toggle",
+    CurrentKeybind = "L",
+    Flag = "InfJumpKeybind",
+    Callback = function()
+        infJumpEnabled = not infJumpEnabled
+        Rayfield:Notify({
+            Title="Infinite Jump",
+            Content = infJumpEnabled and "ON" or "OFF",
+            Duration=4,
+            Image = infJumpEnabled and "trending-up" or "x"
+        })
+    end
+})
+
+UserInputService.JumpRequest:Connect(function()
+    if infJumpEnabled then
+        hum:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+---------------------------------------------
+-- Fly Hold Space
+---------------------------------------------
+MovementTab:CreateSection("Fly (Hold Space)")
+MovementTab:CreateKeybind({
+    Name = "Fly Hold Toggle",
+    CurrentKeybind = "Q",
+    Flag = "FlyKeybind",
+    Callback = function()
+        flyHoldEnabled = not flyHoldEnabled
+
+        if flyHoldEnabled then
+            local bv = Instance.new("BodyVelocity", root)
+            bv.MaxForce = Vector3.new(1e5,1e5,1e5)
+            bv.Velocity = Vector3.zero
+
+            RunService.RenderStepped:Connect(function()
+                if not flyHoldEnabled then return end
+                local cam = workspace.CurrentCamera
+                local dir = Vector3.new()
+
+                if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                    dir = dir + cam.CFrame.LookVector
+                end
+                if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                    dir = dir - cam.CFrame.LookVector
+                end
+
+                bv.Velocity = dir * 100
+            end)
+
+            Rayfield:Notify({Title="Fly", Content="Hold SPACE to fly!", Duration=4, Image="rocket"})
+        else
+            for _, obj in root:GetChildren() do
+                if obj:IsA("BodyVelocity") then obj:Destroy() end
+            end
+            Rayfield:Notify({Title="Fly", Content="Landed", Duration=3, Image="x"})
+        end
+    end
+})
+
+---------------------------------------------
+-- Spider Wall
+---------------------------------------------
+MovementTab:CreateSection("Spider Wall")
+MovementTab:CreateToggle({
+    Name="Spider Wall",
+    Flag="SpiderWall",
+    Callback=function(v)
+        spiderWallEnabled = v
+        Rayfield:Notify({
+            Title="Spider Wall",
+            Content = v and "Climbing ON" or "OFF",
+            Duration=4,
+            Image = v and "spider" or "x"
+        })
+    end
+})
+
+MovementTab:CreateKeybind({
+    Name="Spider Wall Toggle",
+    CurrentKeybind="R",
+    Flag="SpiderWallKeybind",
+    Callback=function()
+        Rayfield.Flags.SpiderWall:Set(not Rayfield.Flags.SpiderWall.CurrentValue)
+    end
+})
+
+MovementTab:CreateSlider({
+    Name="Spider Climb Speed",
+    Range={20,300},
+    Increment=10,
+    CurrentValue=100,
+    Flag="SpiderSpeed",
+    Callback=function() end
+})
+
+---------------------------------------------
+-- Fast Wall
+---------------------------------------------
+MovementTab:CreateSection("Fast Wall")
+MovementTab:CreateToggle({
+    Name="Fast Wall (Teleport Top)",
+    Flag="FastWall",
+    Callback=function(v)
+        fastWallEnabled = v
+        Rayfield:Notify({
+            Title="Fast Wall",
+            Content = v and "Teleport ON" or "OFF",
+            Duration=4,
+            Image = v and "zap" or "x"
+        })
+    end
+})
+
+MovementTab:CreateKeybind({
+    Name="Fast Wall Toggle",
+    CurrentKeybind="G",
+    Flag="FastWallKeybind",
+    Callback=function()
+        Rayfield.Flags.FastWall:Set(not Rayfield.Flags.FastWall.CurrentValue)
+    end
+})
+
+---------------------------------------------
+-- Moving Floor
+---------------------------------------------
+MovementTab:CreateSection("Moving Floor")
+MovementTab:CreateToggle({
+    Name="Moving Floor",
+    Flag="MovingFloor",
+    Callback=function(v)
+        movingFloorEnabled = v
+
+        if v then
+            movingFloorPart = Instance.new("Part")
+            movingFloorPart.Size = Vector3.new(12,1,12)
+            movingFloorPart.Anchored = true
+            movingFloorPart.Transparency = 0.6
+            movingFloorPart.Color = Color3.fromRGB(0,255,100)
+            movingFloorPart.Material = Enum.Material.Neon
+            movingFloorPart.Parent = Workspace
+            Rayfield:Notify({Title="Moving Floor", Content="Floating ON!", Duration=4, Image="wind"})
+        else
+            if movingFloorPart then movingFloorPart:Destroy() end
+            Rayfield:Notify({Title="Moving Floor", Content="OFF", Duration=3, Image="x"})
+        end
+    end
+})
+
+MovementTab:CreateKeybind({
+    Name="Moving Floor Toggle",
+    CurrentKeybind="T",
+    Flag="MovingFloorKeybind",
+    Callback=function()
+        Rayfield.Flags.MovingFloor:Set(not Rayfield.Flags.MovingFloor.CurrentValue)
+    end
+})
+
+MovementTab:CreateSlider({
+    Name="Moving Floor Speed",
+    Range={50,500},
+    Increment=10,
+    CurrentValue=150,
+    Flag="FloorSpeed",
+    Callback=function() end
+})
+
+----------------------------------------------------
+-- WALL MOVEMENT LOGIC (FULLY FIXED)
+----------------------------------------------------
+RunService.Heartbeat:Connect(function()
+    if not root or not char then return end
+
+    -- Moving Floor --
+    if movingFloorEnabled and movingFloorPart then
+        movingFloorPart.CFrame = root.CFrame * CFrame.new(0,-3.5,0)
+        root.Velocity = Vector3.new(
+            root.Velocity.X,
+            Rayfield.Flags.FloorSpeed.CurrentValue,
+            root.Velocity.Z
+        )
+    end
+
+    -- Proper Raycast Params --
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    params.FilterDescendantsInstances = {char}
+
+    local ray = workspace:Raycast(root.Position, root.CFrame.LookVector * 8, params)
+    local nearWall = ray and ray.Distance <= 8
+
+    -- Spider Climb --
+    if spiderWallEnabled and nearWall then
+        root.Velocity = Vector3.new(
+            root.Velocity.X,
+            Rayfield.Flags.SpiderSpeed.CurrentValue,
+            root.Velocity.Z
+        )
+    end
+
+    -- Fast Wall (NEVER teleports into the wall anymore) --
+    if fastWallEnabled and nearWall and UserInputService:IsKeyDown(Enum.KeyCode.W) then
+        task.spawn(function()
+            task.wait(0.12)
+            if fastWallEnabled and ray then
+                local topY = ray.Position.Y + (ray.Instance.Size.Y / 2) + 4
+                root.CFrame = CFrame.new(Vector3.new(root.Position.X, topY, root.Position.Z))
+            end
+        end)
+    end
+end)
+
+
+
+---------------------------------------------
+-- Teleport to Cursor Click
+---------------------------------------------
+local teleportEnabled = false
+local mouse = player:GetMouse()
+
+MovementTab:CreateSection("Teleport")
+MovementTab:CreateToggle({
+    Name="Enable Teleport Click",
+    Flag="TeleportClick",
+    Callback=function(v)
+        teleportEnabled = v
+        Rayfield:Notify({
+            Title="Teleport Click",
+            Content = v and "ON" or "OFF",
+            Duration=3,
+            Image = v and "target" or "x"
+        })
+    end
+})
+
+MovementTab:CreateKeybind({
+    Name="Toggle Teleport Click Keybind",
+    CurrentKeybind="Y",
+    Flag="TeleportClickKeybind",
+    Callback=function()
+        Rayfield.Flags.TeleportClick:Set(not Rayfield.Flags.TeleportClick.CurrentValue)
+    end
+})
+
+-- Teleport when clicking
+mouse.Button1Down:Connect(function()
+    if teleportEnabled then
+        local camera = workspace.CurrentCamera
+        local unitRay = camera:ScreenPointToRay(mouse.X, mouse.Y)
+        local raycastParams = RaycastParams.new()
+        raycastParams.FilterType = Enum.RaycastFilterType.Exclude
+        raycastParams.FilterDescendantsInstances = {char}
+        local rayResult = workspace:Raycast(unitRay.Origin, unitRay.Direction * 1000, raycastParams)
+        if rayResult then
+            root.CFrame = CFrame.new(rayResult.Position + Vector3.new(0, 2, 0))
+        end
+    end
+end)
+
+--------------------------------------------------
+-- GAMES TAB
+--------------------------------------------------
+GamesTab:CreateSection("Game Scripts")
+
+GamesTab:CreateButton({
+    Name = "Arrest Brainrot V2",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/rival2dev/Arrest-BrainrotsV2/refs/heads/main/Script"))()
+        Rayfield:Notify({Title="Arrest Brainrot", Content="Loaded!", Duration=5, Image="handcuffs"})
+    end
+})
+
+GamesTab:CreateButton({
+    Name = "Fling Things And People",
+    Callback = function()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/fratelevostru9999/src/refs/heads/main/VenomX%20Fling%20Things%20And%20People",true))()
+        Rayfield:Notify({Title="Fling", Content="YEET!", Duration=4, Image="bomb"})
+    end
+})
+
+-- === EXTRAS TAB - FINAL 100% WORKING (NO ERRORS, FPS + SERVER LOCATION + FIXED EVERYTHING) ===
+local ExtrasTab = Window:CreateTab("Extras", "zap")
+
+local RunService = game:GetService("RunService")
+local HttpService = game:GetService("HttpService")
+
+-- ====================== TIME + FPS + SERVER LOCATION ======================
+ExtrasTab:CreateSection("Server Info")
+
+local serverLabel = ExtrasTab:CreateLabel("Server Age: Loading...")
+local sessionLabel = ExtrasTab:CreateLabel("Session: 00:00")
+local fpsLabel = ExtrasTab:CreateLabel("FPS: 0")
+local locationLabel = ExtrasTab:CreateLabel("Location: Detecting...")
+
+-- Format toggle
+local shortFormat = true
+ExtrasTab:CreateDropdown({
+    Name = "Time Format",
+    Options = {"Short (00:00)", "Full (W,D,H,M,S)"},
+    CurrentOption = {"Short (00:00)"},
+    Callback = function(opt)
+        shortFormat = opt[1] == "Short (00:00)"
+    end
+})
+
+-- Session start
+local sessionStart = tick()
+
+-- Detect server location (real country)
+task.spawn(function()
+    pcall(function()
+        local ip = game:HttpGet("https://api.ipify.org")
+        local data = HttpService:JSONDecode(game:HttpGet("https://ipinfo.io/"..ip.."/json"))
+        locationLabel:Set("Location: " .. (data.country and data.country .. " (" .. data.city .. ")" or "Unknown"))
+    end)
+end)
+
+-- Main update loop (TIME + FPS)
+task.spawn(function()
+    while task.wait(0.5) do
+        -- Server Time
+        local s = math.floor(Workspace.DistributedGameTime)
+        local serverStr
+        if shortFormat then
+            if s >= 3600 then
+                serverStr = string.format("%d:%02d:%02d", s/3600, (s%3600)/60, s%60)
+            else
+                serverStr = string.format("%d:%02d", s/60, s%60)
+            end
+        else
+            -- FULL FORMAT WITH SECONDS (S)
+            serverStr = string.format("%dW %dD %dH %dM %dS",
+                math.floor(s / 604800),
+                math.floor((s % 604800) / 86400),
+                math.floor((s % 86400) / 3600),
+                math.floor((s % 3600) / 60),
+                math.floor(s % 60)
+            )
+        end
+        serverLabel:Set("Server: " .. serverStr)
+
+        -- Session Time (also supports hours if long session)
+        local sess = math.floor(tick() - sessionStart)
+        local sessStr = sess >= 3600 and 
+            string.format("%d:%02d:%02d", sess/3600, (sess%3600)/60, sess%60) or 
+            string.format("%d:%02d", sess/60, sess%60)
+        sessionLabel:Set("Session: " .. sessStr)
+
+        -- FPS (smooth & accurate)
+        local delta = RunService.Heartbeat:Wait()
+        local fps = delta > 0 and math.floor(1 / delta) or 0
+        fpsLabel:Set("FPS: " .. fps)
+    end
+end)
+
+-- ====================== TELEPORT TO PLAYER ======================
+ExtrasTab:CreateSection("Teleport to Player")
+
+local selectedPlayer = nil
+local endlessTPEnabled = false
+local endlessLoop = nil
+
+-- Get player list
+local function getPlayerList()
+    local list = {"None"}
+    for _, p in Players:GetPlayers() do
+        if p ~= player then
+            table.insert(list, p.Name)
+        end
+    end
+    return list
+end
+
+-- Dropdown
+local tpDrop = ExtrasTab:CreateDropdown({
+    Name = "Select Player",
+    Options = getPlayerList(),
+    CurrentOption = {"None"},
+    Flag = "TPPlayer",
+    Callback = function(o)
+        local name = o[1]
+        selectedPlayer = name == "None" and nil or Players:FindFirstChild(name)
+    end
+})
+
+-- Toggle: Endless Teleport
+ExtrasTab:CreateToggle({
+    Name = "Endless Teleport",
+    CurrentValue = false,
+    Flag = "EndlessTP",
+    Callback = function(state)
+        endlessTPEnabled = state
+        
+        -- If turning OFF and loop is running → stop it
+        if not state and endlessLoop then
+            task.cancel(endlessLoop)
+            endlessLoop = nil
+            Rayfield:Notify({Title = "Endless TP", Content = "Stopped following", Duration = 3, Image = "x"})
+        end
+    end
+})
+
+-- Keybind: Teleport (P) - One-time or Start/Stop Endless
+ExtrasTab:CreateKeybind({
+    Name = "Teleport / Toggle Endless",
+    CurrentKeybind = "P",
+    Flag = "TeleportKeybind",
+    Callback = function()
+        if not selectedPlayer or not selectedPlayer.Character or not selectedPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            Rayfield:Notify({Title = "Teleport", Content = "No valid target!", Duration = 3, Image = "alert-circle"})
+            return
+        end
+
+        local targetHRP = selectedPlayer.Character.HumanoidRootPart
+
+        -- If Endless is ON → Start/Stop following
+        if endlessTPEnabled then
+            if endlessLoop then
+                -- Already running → STOP
+                task.cancel(endlessLoop)
+                endlessLoop = nil
+                Rayfield.Flags.EndlessTP:Set(false) -- Turn off toggle
+                Rayfield:Notify({Title = "Endless TP", Content = "Stopped following " .. selectedPlayer.Name, Duration = 4, Image = "x"})
+            else
+                -- Start endless teleport loop
+                endlessLoop = task.spawn(function()
+                    while task.wait(0.1) do
+                        if not selectedPlayer or not selectedPlayer.Character or not selectedPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                            Rayfield.Flags.EndlessTP:Set(false)
+                            Rayfield:Notify({Title = "Endless TP", Content = "Target lost!", Duration = 4, Image = "alert-triangle"})
+                            break
+                        end
+                        root.CFrame = selectedPlayer.Character.HumanoidRootPart.CFrame
+                    end
+                end)
+                Rayfield:Notify({Title = "Endless TP", Content = "Now following " .. selectedPlayer.Name .. " nonstop!", Duration = 5, Image = "zap"})
+            end
+        else
+            -- Normal one-time teleport
+            root.CFrame = targetHRP.CFrame
+            Rayfield:Notify({Title = "Teleport", Content = "Teleported to " .. selectedPlayer.Name, Duration = 3, Image = "target"})
+        end
+    end
+})
+
+-- Update dropdown when players join/leave
+local function updatePlayerList()
+    local currentList = getPlayerList()
+    tpDrop:Refresh(currentList)
+    
+    -- If selected player left → reset
+    if selectedPlayer and not Players:FindFirstChild(selectedPlayer.Name) then
+        selectedPlayer = nil
+        tpDrop:Set({"None"})
+        if endlessLoop then
+            task.cancel(endlessLoop)
+            endlessLoop = nil
+            Rayfield.Flags.EndlessTP:Set(false)
+        end
+    end
+end
+
+Players.PlayerAdded:Connect(updatePlayerList)
+Players.PlayerRemoving:Connect(updatePlayerList)
+
+-- Initial refresh
+updatePlayerList()
+
+-- ====================== AUTO CLICKER ======================
+ExtrasTab:CreateSection("Auto Clicker")
+local clickLoop = nil
+ExtrasTab:CreateToggle({
+    Name = "Auto Clicker",
+    CurrentValue = false,
+    Flag = "ACOn",
+    Callback = function(v)
+        if v then
+            clickLoop = task.spawn(function()
+                while Rayfield.Flags.ACOn.CurrentValue do
+                    mouse1click()
+                    task.wait(1 / (Rayfield.Flags.ACPS.CurrentValue or 20))
+                end
+            end)
+        else
+            if clickLoop then task.cancel(clickLoop) end
+        end
+    end
+})
+ExtrasTab:CreateSlider({
+    Name = "CPS",
+    Range = {1, 50},
+    Increment = 1,
+    CurrentValue = 20,
+    Flag = "ACPS"
+})
+ExtrasTab:CreateKeybind({Name = "Toggle", CurrentKeybind = "C", Callback = function()
+    Rayfield.Flags.ACOn:Set(not Rayfield.Flags.ACOn.CurrentValue)
+end})
+
+-- ====================== ANTI-AFK ======================
+ExtrasTab:CreateSection("Anti-AFK")
+ExtrasTab:CreateToggle({
+    Name = "Anti-AFK",
+    CurrentValue = true,
+    Flag = "AntiAFK",
+    Callback = function(v)
+        if v then
+            task.spawn(function()
+                local vu = game:GetService("VirtualUser")
+                while Rayfield.Flags.AntiAFK.CurrentValue do
+                    vu:CaptureController()
+                    vu:ClickButton2(Vector2.new())
+                    task.wait(60)
+                end
+            end)
+        end
+    end
+})
+
+-- ====================== Performance ======================
+ExtrasTab:CreateSection("Performance")
+
+local Lighting = game:GetService("Lighting")
+local workspace = game:GetService("Workspace")
+
+-- Save original values ONCE
+local origBrightness = Lighting.Brightness
+local origClockTime = Lighting.ClockTime
+local origFogEnd = Lighting.FogEnd
+local origGlobalShadows = Lighting.GlobalShadows
+
+-- Store original part materials/textures for Potato Mode
+local originalParts = {}
+
+-- Full Brightness
+ExtrasTab:CreateToggle({
+    Name = "Full Brightness",
+    CurrentValue = false,
+    Callback = function(v)
+        Lighting.Brightness = v and 10 or origBrightness
+    end
+})
+
+-- Always Day + No Fog
+ExtrasTab:CreateToggle({
+    Name = "Always Day + No Fog",
+    CurrentValue = false,
+    Callback = function(v)
+        Lighting.ClockTime = v and 14 or origClockTime
+        Lighting.FogEnd = v and 100000 or origFogEnd
+    end
+})
+
+-- Disable Shadows
+ExtrasTab:CreateToggle({
+    Name = "Disable Shadows",
+    CurrentValue = false,
+    Callback = function(v)
+        Lighting.GlobalShadows = not v
+    end
+})
+
+-- Remove Particles & Effects (improved: remembers and restores original Enabled states)
+local savedStates = {}        -- map Instance -> bool (original Enabled)
+local addedConn = nil        -- connection for DescendantAdded
+local trackedClasses = {
+    "ParticleEmitter",
+    "Trail",
+    "Smoke",
+    "Fire",
+    "Sparkles",
+}
+
+local function isParticleLike(obj)
+    for _, className in ipairs(trackedClasses) do
+        if obj:IsA(className) then
+            return true
+        end
+    end
+    return false
+end
+
+ExtrasTab:CreateToggle({
+    Name = "Remove Particles",
+    CurrentValue = false,
+    Callback = function(removeOn)
+        if removeOn then
+            -- Turn OFF (disable) and record original states
+            -- reset savedStates to avoid stale entries
+            savedStates = {}
+
+            for _, obj in ipairs(workspace:GetDescendants()) do
+                if isParticleLike(obj) then
+                    -- protect in case object doesn't have Enabled or read errors
+                    local ok, original = pcall(function() return obj.Enabled end)
+                    if ok then
+                        savedStates[obj] = original
+                        -- disable it now
+                        pcall(function() obj.Enabled = false end)
+                    end
+                end
+            end
+
+            -- ensure any future particles created while toggle is ON get disabled and recorded
+            if not addedConn then
+                addedConn = workspace.DescendantAdded:Connect(function(obj)
+                    if isParticleLike(obj) then
+                        local ok, original = pcall(function() return obj.Enabled end)
+                        if ok then
+                            -- only save if not already saved (avoid overwriting original)
+                            if savedStates[obj] == nil then
+                                savedStates[obj] = original
+                            end
+                            pcall(function() obj.Enabled = false end)
+                        end
+                    end
+                end)
+            end
+
+        else
+            -- Turn ON (restore original states)
+            -- disconnect the DescendantAdded handler
+            if addedConn then
+                addedConn:Disconnect()
+                addedConn = nil
+            end
+
+            -- restore each saved object's Enabled state (if it still exists)
+            for obj, original in pairs(savedStates) do
+                -- check object still valid and has Enabled
+                if obj and obj.Parent then
+                    pcall(function() obj.Enabled = original end)
+                end
+            end
+
+            -- clear saved states
+            savedStates = {}
+        end
+    end
+})
+
+
+-- POTATO MODE (Fully Reversible)
+ExtrasTab:CreateToggle({
+    Name = "Potato Mode",
+    CurrentValue = false,
+    Callback = function(enabled)
+        if enabled then
+            -- Save originals + apply potato
+            for _, part in pairs(workspace:GetDescendants()) do
+                if part:IsA("BasePart") and not part.Parent:FindFirstChild("Humanoid") then
+                    originalParts[part] = {Material = part.Material, Reflectance = part.Reflectance}
+                    part.Material = Enum.Material.Plastic
+                    part.Reflectance = 0
+                elseif part:IsA("Decal") or part:IsA("Texture") or part:IsA("SurfaceAppearance") then
+                    originalParts[part] = {Transparency = part.Transparency}
+                    part.Transparency = 1
+                end
+            end
+            Rayfield:Notify({Title = "Potato Mode", Content = "ON - 300+ FPS", Duration = 4})
+        else
+            -- RESTORE EVERYTHING 100%
+            for obj, data in pairs(originalParts) do
+                if obj and obj.Parent then
+                    if obj:IsA("BasePart") then
+                        obj.Material = data.Material
+                        obj.Reflectance = data.Reflectance or 0
+                    elseif obj:IsA("Decal") or obj:IsA("Texture") or obj:IsA("SurfaceAppearance") then
+                        obj.Transparency = data.Transparency
+                    end
+                end
+            end
+            originalParts = {} -- Clear table
+            Rayfield:Notify({Title = "Potato Mode", Content = "OFF - Restored", Duration = 4})
+        end
+    end
+})
+
+
+-- Radar update loop
+RunService.RenderStepped:Connect(function()
+    if not radarEnabled then return end
+    radarCircle.Position = radarPosition
+    radarBackground.Position = radarPosition
+    for player, blip in pairs(radarBlips) do
+        if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            local rootPart = player.Character.HumanoidRootPart
+            local localRoot = localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart")
+            if localRoot then
+                local dx = (rootPart.Position.X - localRoot.Position.X) / 20
+                local dy = (rootPart.Position.Z - localRoot.Position.Z) / 20
+                blip.Position = Vector2.new(radarCircle.Position.X + dx, radarCircle.Position.Y + dy)
+                blip.Visible = true
+            end
+        else
+            blip.Visible = false
+        end
+    end
+end)
+
+-- Auto-update blips for new players
+Players.PlayerAdded:Connect(function(player)
+    if radarEnabled then
+        local color = player == localPlayer and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 0, 0)
+        radarBlips[player] = createBlip(player, color)
+    end
+end)
+
+-- Remove blips for leaving players
+Players.PlayerRemoving:Connect(function(player)
+    if radarBlips[player] then
+        radarBlips[player]:Remove()
+        radarBlips[player] = nil
+    end
+end)
+
+
+-- Create Visuals Tab
+local VisualsTab = Window:CreateTab("Visuals", "eye")
+
+-- Services
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local Lighting = game:GetService("Lighting")
+local UserInputService = game:GetService("UserInputService")
+local localPlayer = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+-- ====================== PLAYER CHAMS ======================
+VisualsTab:CreateSection("Player Chams")
+local chamsEnabled = false
+local chamsColor = Color3.fromRGB(255, 255, 255)
+local chamsTransparency = 0.5
+local chamsHighlights = {}
+
+local function applyChams(player)
+    if player.Character and player ~= localPlayer then
+        for _, obj in ipairs(player.Character:GetChildren()) do
+            if obj:IsA("Highlight") then
+                obj:Destroy()
+            end
+        end
+        local highlight = Instance.new("Highlight")
+        highlight.Parent = player.Character
+        highlight.FillColor = chamsColor
+        highlight.OutlineColor = chamsColor
+        highlight.FillTransparency = chamsTransparency
+        highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+        chamsHighlights[player] = highlight
+    end
+end
+
+local function removeChams(player)
+    if chamsHighlights[player] then
+        chamsHighlights[player]:Destroy()
+        chamsHighlights[player] = nil
+    end
+end
+
+VisualsTab:CreateToggle({
+    Name = "Enable Chams",
+    CurrentValue = false,
+    Flag = "VisualsChamsToggle",
+    Callback = function(v)
+        chamsEnabled = v
+        if v then
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= localPlayer then
+                    applyChams(player)
+                end
+            end
+        else
+            for player, _ in pairs(chamsHighlights) do
+                removeChams(player)
+            end
+        end
+    end
+})
+
+VisualsTab:CreateKeybind({
+    Name = "Chams Keybind",
+    CurrentKeybind = "F2",
+    Flag = "VisualsChamsKeybind",
+    Callback = function()
+        Rayfield.Flags.VisualsChamsToggle:Set(not Rayfield.Flags.VisualsChamsToggle.CurrentValue)
+    end
+})
+
+VisualsTab:CreateColorPicker({
+    Name = "Chams Color",
+    Color = chamsColor,
+    Flag = "VisualsChamsColor",
+    Callback = function(v)
+        chamsColor = v
+        for _, highlight in pairs(chamsHighlights) do
+            highlight.FillColor = v
+            highlight.OutlineColor = v
+        end
+    end
+})
+
+VisualsTab:CreateSlider({
+    Name = "Chams Transparency",
+    Range = {0, 1},
+    Increment = 0.1,
+    CurrentValue = chamsTransparency,
+    Flag = "VisualsChamsTransparency",
+    Callback = function(v)
+        chamsTransparency = v
+        for _, highlight in pairs(chamsHighlights) do
+            highlight.FillTransparency = v
+        end
+    end
+})
+
+VisualsTab:CreateButton({
+    Name = "Reset Chams",
+    Callback = function()
+        Rayfield.Flags.VisualsChamsToggle:Set(false)
+        Rayfield.Flags.VisualsChamsColor:Set(Color3.fromRGB(255, 255, 255))
+        Rayfield.Flags.VisualsChamsTransparency:Set(0.5)
+        for player, _ in pairs(chamsHighlights) do
+            removeChams(player)
+        end
+    end
+})
+
+-- ====================== PLAYER TRACER LINES (FIXED) ======================
+VisualsTab:CreateSection("Player Tracer Lines")
+local tracerEnabled = false
+local tracerColor = Color3.fromRGB(255, 0, 0)
+local tracerThickness = 1
+local tracerTransparency = 0.5
+local tracers = {}
+
+-- Create a new tracer line
+local function createTracer(player)
+    local line = Drawing.new("Line")
+    line.Visible = false
+    line.Color = tracerColor
+    line.Thickness = tracerThickness
+    line.Transparency = tracerTransparency
+    return line
+end
+
+-- Enable/Disable tracers
+VisualsTab:CreateToggle({
+    Name = "Enable Tracers",
+    CurrentValue = false,
+    Flag = "VisualsTracerToggle",
+    Callback = function(v)
+        tracerEnabled = v
+        if v then
+            -- Apply to existing players
+            for _, player in ipairs(Players:GetPlayers()) do
+                if player ~= localPlayer and player.Character then
+                    tracers[player] = createTracer(player)
+                end
+            end
+        else
+            -- Remove all tracers
+            for player, line in pairs(tracers) do
+                line:Remove()
+            end
+            tracers = {}
+        end
+    end
+})
+
+-- Keybind to toggle tracers
+VisualsTab:CreateKeybind({
+    Name = "Tracer Keybind",
+    CurrentKeybind = "F1",
+    Flag = "VisualsTracerKeybind",
+    Callback = function()
+        Rayfield.Flags.VisualsTracerToggle:Set(not Rayfield.Flags.VisualsTracerToggle.CurrentValue)
+    end
+})
+
+-- Color picker for tracers
+VisualsTab:CreateColorPicker({
+    Name = "Tracer Color",
+    Color = tracerColor,
+    Flag = "VisualsTracerColor",
+    Callback = function(v)
+        tracerColor = v
+        for _, line in pairs(tracers) do
+            line.Color = v
+        end
+    end
+})
+
+-- Thickness slider
+VisualsTab:CreateSlider({
+    Name = "Tracer Thickness",
+    Range = {1, 5},
+    Increment = 0.5,
+    CurrentValue = tracerThickness,
+    Flag = "VisualsTracerThickness",
+    Callback = function(v)
+        tracerThickness = v
+        for _, line in pairs(tracers) do
+            line.Thickness = v
+        end
+    end
+})
+
+-- Transparency slider
+VisualsTab:CreateSlider({
+    Name = "Tracer Transparency",
+    Range = {0, 1},
+    Increment = 0.1,
+    CurrentValue = tracerTransparency,
+    Flag = "VisualsTracerTransparency",
+    Callback = function(v)
+        tracerTransparency = v
+        for _, line in pairs(tracers) do
+            line.Transparency = v
+        end
+    end
+})
+
+-- Reset button
+VisualsTab:CreateButton({
+    Name = "Reset Tracers",
+    Callback = function()
+        -- Reset all settings
+        Rayfield.Flags.VisualsTracerToggle:Set(false)
+        Rayfield.Flags.VisualsTracerColor:Set(Color3.fromRGB(255, 0, 0))
+        Rayfield.Flags.VisualsTracerThickness:Set(1)
+        Rayfield.Flags.VisualsTracerTransparency:Set(0.5)
+
+        -- Remove all tracer lines
+        for _, line in pairs(tracers) do
+            line:Remove()
+        end
+        tracers = {}
+    end
+})
+
+-- Update loop for tracer lines
+RunService.RenderStepped:Connect(function()
+    if not tracerEnabled then return end
+
+    for player, line in pairs(tracers) do
+        if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            local rootPart = player.Character.HumanoidRootPart
+            local screenPos, onScreen = camera:WorldToViewportPoint(rootPart.Position)
+
+            if onScreen then
+                line.From = Vector2.new(camera.ViewportSize.X / 2, camera.ViewportSize.Y)
+                line.To = Vector2.new(screenPos.X, screenPos.Y)
+                line.Visible = true
+            else
+                line.Visible = false
+            end
+        else
+            line.Visible = false
+        end
+    end
+end)
+
+-- Handle new players joining
+Players.PlayerAdded:Connect(function(player)
+    if tracerEnabled and player ~= localPlayer then
+        player.CharacterAdded:Connect(function()
+            tracers[player] = createTracer(player)
+        end)
+    end
+end)
+
+-- Handle players leaving
+Players.PlayerRemoving:Connect(function(player)
+    if tracers[player] then
+        tracers[player]:Remove()
+        tracers[player] = nil
+    end
+end)
+
+
+-- ====================== TIME OF DAY CHANGER ======================
+VisualsTab:CreateSection("Time of Day Changer")
+local originalClockTime = Lighting.ClockTime
+local originalBrightness = Lighting.Brightness
+local originalFogEnd = Lighting.FogEnd
+
+VisualsTab:CreateSlider({
+    Name = "Time of Day",
+    Range = {0, 24},
+    Increment = 0.5,
+    CurrentValue = Lighting.ClockTime,
+    Flag = "VisualsTimeOfDaySlider",
+    Callback = function(v)
+        Lighting.ClockTime = v
+    end
+})
+
+VisualsTab:CreateButton({
+    Name = "Reset Time",
+    Callback = function()
+        Lighting.ClockTime = originalClockTime
+        Lighting.Brightness = originalBrightness
+        Lighting.FogEnd = originalFogEnd
+        Rayfield.Flags.VisualsTimeOfDaySlider:Set(originalClockTime)
+    end
+})
+
+-- ====================== PLAYER TRAIL ======================
+VisualsTab:CreateSection("Player Trail")
+local trailEnabled = false
+local trailColor = Color3.fromRGB(0, 255, 0)
+local trailLifetime = 1
+local trailTransparency = 0.5
+local trailAttachments = {}
+
+local function createTrail(character)
+    if character:FindFirstChild("HumanoidRootPart") then
+        -- Remove existing trail
+        for _, obj in ipairs(character.HumanoidRootPart:GetChildren()) do
+            if obj:IsA("Trail") or obj:IsA("Attachment") then
+                obj:Destroy()
+            end
+        end
+
+        -- Create attachments
+        local attachment1 = Instance.new("Attachment")
+        attachment1.Name = "TrailAttachment1"
+        attachment1.Parent = character.HumanoidRootPart
+        attachment1.CFrame = CFrame.new(0, 0.6, 0)
+
+        local attachment2 = Instance.new("Attachment")
+        attachment2.Name = "TrailAttachment2"
+        attachment2.Parent = character.HumanoidRootPart
+        attachment2.CFrame = CFrame.new(0, -0.6, 0)
+
+        -- Create trail
+        local trail = Instance.new("Trail")
+        trail.Name = "RivalTrail"
+        trail.Attachment0 = attachment1
+        trail.Attachment1 = attachment2
+        trail.Color = ColorSequence.new(trailColor)
+        trail.Lifetime = trailLifetime
+        trail.Transparency = NumberSequence.new(trailTransparency)
+        trail.LightEmission = 1
+        trail.LightInfluence = 0
+        trail.Parent = character.HumanoidRootPart
+
+        trailAttachments[character] = {trail, attachment1, attachment2}
+    end
+end
+
+VisualsTab:CreateToggle({
+    Name = "Enable Trail",
+    CurrentValue = false,
+    Flag = "VisualsTrailToggle",
+    Callback = function(v)
+        trailEnabled = v
+        if not v then
+            if localPlayer.Character and trailAttachments[localPlayer.Character] then
+                for _, obj in ipairs(trailAttachments[localPlayer.Character]) do
+                    obj:Destroy()
+                end
+                trailAttachments[localPlayer.Character] = nil
+            end
+        else
+            if localPlayer.Character then
+                createTrail(localPlayer.Character)
+            end
+        end
+    end
+})
+
+VisualsTab:CreateColorPicker({
+    Name = "Trail Color",
+    Color = trailColor,
+    Flag = "VisualsTrailColor",
+    Callback = function(v)
+        trailColor = v
+        if localPlayer.Character and trailAttachments[localPlayer.Character] then
+            trailAttachments[localPlayer.Character][1].Color = ColorSequence.new(v)
+        end
+    end
+})
+
+VisualsTab:CreateSlider({
+    Name = "Trail Transparency",
+    Range = {0, 1},
+    Increment = 0.1,
+    CurrentValue = trailTransparency,
+    Flag = "VisualsTrailTransparency",
+    Callback = function(v)
+        trailTransparency = v
+        if localPlayer.Character and trailAttachments[localPlayer.Character] then
+            trailAttachments[localPlayer.Character][1].Transparency = NumberSequence.new(v)
+        end
+    end
+})
+
+VisualsTab:CreateSlider({
+    Name = "Trail Lifetime",
+    Range = {0.5, 5},
+    Increment = 0.5,
+    CurrentValue = trailLifetime,
+    Flag = "VisualsTrailLifetime",
+    Callback = function(v)
+        trailLifetime = v
+        if localPlayer.Character and trailAttachments[localPlayer.Character] then
+            trailAttachments[localPlayer.Character][1].Lifetime = v
+        end
+    end
+})
+
+VisualsTab:CreateButton({
+    Name = "Reset Trail",
+    Callback = function()
+        Rayfield.Flags.VisualsTrailToggle:Set(false)
+        Rayfield.Flags.VisualsTrailColor:Set(Color3.fromRGB(0, 255, 0))
+        Rayfield.Flags.VisualsTrailTransparency:Set(0.5)
+        Rayfield.Flags.VisualsTrailLifetime:Set(1)
+        if localPlayer.Character and trailAttachments[localPlayer.Character] then
+            for _, obj in ipairs(trailAttachments[localPlayer.Character]) do
+                obj:Destroy()
+            end
+            trailAttachments[localPlayer.Character] = nil
+        end
+    end
+})
+
+-- ====================== MINI-MAP RADAR ======================
+VisualsTab:CreateSection("Mini-Map Radar")
+
+local radarEnabled = false
+local radarSize = 130
+local radarBackgroundTransparency = 0.7
+
+local radarPosition = Vector2.new(camera.ViewportSize.X - radarSize - 20, radarSize + 20)
+
+local radarBackground = Drawing.new("Circle")
+local radarCircle = Drawing.new("Circle")
+local radarBlips = {}
+
+local dragging = false
+local dragStart = Vector2.new(0, 0)
+local startPos = Vector2.new(0, 0)
+
+-- Background (outer circle)
+radarBackground.Visible = false
+radarBackground.Color = Color3.fromRGB(0, 0, 0)
+radarBackground.Filled = true
+radarBackground.Thickness = 0
+radarBackground.NumSides = 100
+radarBackground.Radius = radarSize
+radarBackground.Transparency = radarBackgroundTransparency
+radarBackground.Position = radarPosition
+
+-- Main radar frame (inner white outline)
+radarCircle.Visible = false
+radarCircle.Color = Color3.fromRGB(255, 255, 255)
+radarCircle.Filled = false
+radarCircle.Thickness = 2
+radarCircle.NumSides = 100
+radarCircle.Radius = radarSize - 1
+radarCircle.Position = radarPosition
+
+local function createBlip(player, color)
+    local blip = Drawing.new("Circle")
+    blip.Visible = false
+    blip.Thickness = 1
+    blip.Color = color
+    blip.NumSides = 100
+    blip.Radius = 5
+    blip.Filled = true
+    return blip
+end
+
+VisualsTab:CreateToggle({
+    Name = "Enable Radar",
+    CurrentValue = false,
+    Flag = "VisualsRadarToggle",
+    Callback = function(v)
+        radarEnabled = v
+
+        radarBackground.Visible = v
+        radarCircle.Visible = v
+
+        if v then
+            for _, player in ipairs(Players:GetPlayers()) do
+                local color = player == localPlayer and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 0, 0)
+                radarBlips[player] = createBlip(player, color)
+            end
+        else
+            for _, blip in pairs(radarBlips) do
+                blip:Remove()
+            end
+            radarBlips = {}
+        end
+    end
+})
+
+VisualsTab:CreateSlider({
+    Name = "Radar Size",
+    Range = {100, 300},
+    Increment = 10,
+    CurrentValue = radarSize,
+    Flag = "VisualsRadarSize",
+    Callback = function(v)
+        radarSize = v
+
+        radarBackground.Radius = v
+        radarCircle.Radius = v - 1
+    end
+})
+
+VisualsTab:CreateSlider({
+    Name = "Background Transparency",
+    Range = {0, 1},
+    Increment = 0.1,
+    CurrentValue = radarBackgroundTransparency,
+    Flag = "VisualsRadarBackgroundTransparency",
+    Callback = function(v)
+        radarBackgroundTransparency = v
+        radarBackground.Transparency = v
+    end
+})
+
+VisualsTab:CreateButton({
+    Name = "Reset Radar",
+    Callback = function()
+        Rayfield.Flags.VisualsRadarToggle:Set(false)
+        Rayfield.Flags.VisualsRadarSize:Set(130)
+        Rayfield.Flags.VisualsRadarBackgroundTransparency:Set(0.7)
+
+        radarSize = 130
+        radarPosition = Vector2.new(camera.ViewportSize.X - 130 - 20, 130 + 20)
+
+        radarBackground.Position = radarPosition
+        radarCircle.Position = radarPosition
+
+        radarBackground.Radius = 130
+        radarCircle.Radius = 129
+
+        for _, blip in pairs(radarBlips) do
+            blip:Remove()
+        end
+        radarBlips = {}
+    end
+})
+
+-- Dragging
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        local mousePos = Vector2.new(input.Position.X, input.Position.Y)
+        local distance = (mousePos - radarCircle.Position).Magnitude
+
+        if distance <= radarSize then
+            dragging = true
+            dragStart = mousePos
+            startPos = radarPosition
+        end
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local mousePos = Vector2.new(input.Position.X, input.Position.Y)
+        local delta = mousePos - dragStart
+
+        radarPosition = startPos + delta
+
+        radarBackground.Position = radarPosition
+        radarCircle.Position = radarPosition
+    end
+end)
+
+local dynamicScale = 1 -- updated constantly
+
+local function updateScale()
+    local maxDistance = 200 -- fallback
+
+    local playersList = Players:GetPlayers()
+    for i = 1, #playersList do
+        for j = i + 1, #playersList do
+            local p1 = playersList[i].Character and playersList[i].Character:FindFirstChild("HumanoidRootPart")
+            local p2 = playersList[j].Character and playersList[j].Character:FindFirstChild("HumanoidRootPart")
+
+            if p1 and p2 then
+                local dist = (p1.Position - p2.Position).Magnitude
+                if dist > maxDistance then
+                    maxDistance = dist
+                end
+            end
+        end
+    end
+
+    -- Bigger world → bigger divisor → smaller movement on radar
+    dynamicScale = maxDistance / (radarSize * 1.3)
+end
+
+task.spawn(function()
+    while true do
+        updateScale()
+        task.wait(0.5)
+    end
+end)
+
+-- Radar update
+RunService.RenderStepped:Connect(function()
+    if not radarEnabled then return end
+
+    radarBackground.Position = radarPosition
+    radarCircle.Position = radarPosition
+
+    local localRoot = localPlayer.Character and localPlayer.Character:FindFirstChild("HumanoidRootPart")
+    if not localRoot then return end
+
+    for player, blip in pairs(radarBlips) do
+        local char = player.Character
+        local root = char and char:FindFirstChild("HumanoidRootPart")
+
+        if root then
+            local dx = (root.Position.X - localRoot.Position.X) / dynamicScale
+            local dy = (root.Position.Z - localRoot.Position.Z) / dynamicScale
+
+            blip.Position = Vector2.new(
+                radarPosition.X + dx,
+                radarPosition.Y + dy
+            )
+
+            blip.Visible = true
+        else
+            blip.Visible = false
+        end
+    end
+end)
+
+-- Player add/remove
+Players.PlayerAdded:Connect(function(player)
+    if radarEnabled then
+        local color = player == localPlayer and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(255, 0, 0)
+        radarBlips[player] = createBlip(player, color)
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    if radarBlips[player] then
+        radarBlips[player]:Remove()
+        radarBlips[player] = nil
+    end
+end)
+
+-- Character respawn
+localPlayer.CharacterAdded:Connect(function(character)
+    if trailEnabled then
+        createTrail(character)
+    end
+end)
+
+Rayfield:LoadConfiguration()
+Rayfield:Notify({
+    Title="Rival_2Dev Hub",
+    Content="Fully Fixed & Loaded!",
+    Duration=8,
+    Image="flame"
+})
